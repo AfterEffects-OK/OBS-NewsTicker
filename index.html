@@ -96,7 +96,7 @@
                     </div>
                 </div>
 
-                <!-- 配信フィルタ設定 -->
+                <!-- 配信フィルタ設定 + 外部配信モード切替 -->
                 <div class="bg-slate-800/80 p-5 rounded-2xl border border-slate-700/80 shadow-md">
                     <h2 onclick="toggleSection('filterSection', this)" class="text-lg font-bold flex items-center justify-between text-indigo-300 cursor-pointer select-none">
                         <span class="flex items-center gap-2"><i data-lucide="filter" class="w-5 h-5"></i> 配信フィルタ設定</span>
@@ -109,6 +109,34 @@
                                 <option value="ALL">すべての配信モード</option>
                             </select>
                         </div>
+
+                        <!-- 外部からスプレッドシートの配信モードを切り替えるパネル -->
+                        <div class="pt-3 border-t border-slate-700/60 space-y-2.5">
+                            <div class="flex items-center justify-between">
+                                <span class="text-xs font-bold text-amber-300 flex items-center gap-1.5">
+                                    <i data-lucide="radio" class="w-4 h-4"></i> 外部配信モード切替
+                                </span>
+                                <span id="remoteActiveBadge" class="text-[11px] px-2 py-0.5 rounded bg-slate-900 text-sky-400 border border-slate-700 font-bold">
+                                    未切替
+                                </span>
+                            </div>
+
+                            <div>
+                                <label class="block text-[11px] text-slate-400 mb-1">切替用 GAS Webアプリ URL</label>
+                                <input type="text" id="remoteSwitchUrlInput" placeholder="https://script.google.com/macros/s/.../exec" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-1.5 text-[11px] text-slate-200 font-mono">
+                            </div>
+
+                            <div id="remoteModeButtons" class="grid grid-cols-1 gap-1.5 pt-1">
+                                <p class="text-[11px] text-slate-500">データ読み込み後にモードボタンが表示されます</p>
+                            </div>
+
+                            <button type="button" id="stopAllModesBtn" class="w-full py-1.5 bg-rose-950/70 hover:bg-rose-800 border border-rose-700/70 text-rose-200 text-xs font-bold rounded-lg transition flex items-center justify-center gap-1.5">
+                                <i data-lucide="square" class="w-3.5 h-3.5"></i> すべて停止 (全TRUE)
+                            </button>
+
+                            <p id="remoteSwitchStatus" class="text-[11px] text-slate-400 min-h-[16px]"></p>
+                        </div>
+
                         <div class="pt-2 border-t border-slate-700/60">
                             <label class="flex items-center gap-2 text-xs text-slate-300 cursor-pointer">
                                 <input type="checkbox" id="weekdayFilterCheck" checked class="w-4 h-4 rounded text-indigo-600 focus:ring-indigo-500 bg-slate-900 border-slate-700">
@@ -495,6 +523,8 @@
         }
 
         const GAS_WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbzdaMfu4w0GvrnNBEDc-eDu05kExD_ZafMHtkvj92WleRoipmDVU832topbMKAl5ErVkQ/exec';
+        const REMOTE_SWITCH_STORAGE_KEY = 'obs_remote_switch_url';
+        const REMOTE_ACTIVE_MODE_KEY = 'obs_remote_active_mode';
         
         const obsUrl = 'https://aftereffects-ok.github.io/OBS-NewsTicker/obs.html';
         document.getElementById('obsUrlInput').value = obsUrl;
@@ -525,6 +555,126 @@
         const previewTableBody = document.getElementById('previewTableBody');
         const statTotal = document.getElementById('statTotal');
         const statActive = document.getElementById('statActive');
+
+        const remoteSwitchUrlInput = document.getElementById('remoteSwitchUrlInput');
+        const remoteModeButtons = document.getElementById('remoteModeButtons');
+        const remoteActiveBadge = document.getElementById('remoteActiveBadge');
+        const remoteSwitchStatus = document.getElementById('remoteSwitchStatus');
+        const stopAllModesBtn = document.getElementById('stopAllModesBtn');
+
+        function initRemoteSwitchUI() {
+            const savedUrl = localStorage.getItem(REMOTE_SWITCH_STORAGE_KEY) || '';
+            if (remoteSwitchUrlInput) {
+                remoteSwitchUrlInput.value = savedUrl;
+                remoteSwitchUrlInput.addEventListener('change', () => {
+                    localStorage.setItem(REMOTE_SWITCH_STORAGE_KEY, remoteSwitchUrlInput.value.trim());
+                });
+            }
+            const savedActiveMode = localStorage.getItem(REMOTE_ACTIVE_MODE_KEY);
+            if (savedActiveMode && remoteActiveBadge) {
+                remoteActiveBadge.textContent = savedActiveMode;
+            }
+            if (stopAllModesBtn) {
+                stopAllModesBtn.addEventListener('click', () => triggerRemoteModeSwitch('すべて停止'));
+            }
+        }
+
+        function getEffectiveRemoteModes(modeName) {
+            if (!modeName || modeName === 'すべて停止') return [];
+            if (modeName === '新年 講義配信') return ['新年 講義配信', '講義配信'];
+            return [modeName];
+        }
+
+        function updateRemoteModeButtons(modesSet) {
+            if (!remoteModeButtons) return;
+            const modes = Array.from(modesSet);
+            if (modes.length === 0) {
+                remoteModeButtons.innerHTML = '<p class="text-[11px] text-slate-500">モードが見つかりません</p>';
+                return;
+            }
+
+            const currentActive = localStorage.getItem(REMOTE_ACTIVE_MODE_KEY) || '';
+            const highlightedModes = getEffectiveRemoteModes(currentActive);
+
+            remoteModeButtons.innerHTML = '';
+            modes.forEach(mode => {
+                const isSelected = highlightedModes.includes(mode) || currentActive === mode;
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.textContent = `▶ ${mode}`;
+                btn.className = isSelected
+                    ? 'w-full py-1.5 px-3 bg-indigo-600 hover:bg-indigo-500 border border-indigo-400 text-white text-xs font-bold rounded-lg transition text-left shadow'
+                    : 'w-full py-1.5 px-3 bg-slate-900 hover:bg-slate-700 border border-slate-700 text-slate-200 text-xs font-semibold rounded-lg transition text-left';
+                btn.addEventListener('click', () => triggerRemoteModeSwitch(mode));
+                remoteModeButtons.appendChild(btn);
+            });
+        }
+
+        async function triggerRemoteModeSwitch(modeName) {
+            const targetUrl = (remoteSwitchUrlInput ? remoteSwitchUrlInput.value.trim() : '') || '';
+            if (!targetUrl) {
+                if (remoteSwitchStatus) {
+                    remoteSwitchStatus.className = 'text-[11px] text-amber-400 min-h-[16px]';
+                    remoteSwitchStatus.textContent = '切替用GAS Webアプリ URLを入力してください。';
+                }
+                return;
+            }
+
+            localStorage.setItem(REMOTE_SWITCH_STORAGE_KEY, targetUrl);
+            if (remoteSwitchStatus) {
+                remoteSwitchStatus.className = 'text-[11px] text-sky-300 min-h-[16px]';
+                remoteSwitchStatus.textContent = `「${modeName}」へ切り替え送信中...`;
+            }
+
+            const separator = targetUrl.includes('?') ? '&' : '?';
+            const requestUrl = `${targetUrl}${separator}mode=${encodeURIComponent(modeName)}&format=json&t=${Date.now()}`;
+
+            try {
+                const res = await fetch(requestUrl, { method: 'GET' });
+                const text = await res.text();
+                let data = null;
+                try {
+                    data = JSON.parse(text);
+                } catch (_) {
+                    data = { ok: res.ok, activeMode: modeName, message: `「${modeName}」を送信しました。` };
+                }
+
+                if (data && data.ok === false) {
+                    if (remoteSwitchStatus) {
+                        remoteSwitchStatus.className = 'text-[11px] text-rose-400 min-h-[16px]';
+                        remoteSwitchStatus.textContent = data.message || '切り替えに失敗しました。';
+                    }
+                    return;
+                }
+
+                const label = (data && data.activeMode)
+                    ? data.activeMode
+                    : (modeName === '新年 講義配信' ? '新年 講義配信（＋講義配信）' : modeName);
+
+                localStorage.setItem(REMOTE_ACTIVE_MODE_KEY, label);
+                if (remoteActiveBadge) remoteActiveBadge.textContent = label;
+                if (remoteSwitchStatus) {
+                    remoteSwitchStatus.className = 'text-[11px] text-emerald-400 min-h-[16px]';
+                    remoteSwitchStatus.textContent = (data && data.message) || `「${label}」に切り替えました。`;
+                }
+
+                // 切替後にスプレッドシートCSVを再取得してプレビュー・表示対象数を更新
+                setTimeout(() => {
+                    fetchFromGAS();
+                    const existingModes = new Set();
+                    allRecords.forEach(r => {
+                        const m = (r['配信モード'] || '').trim();
+                        if (m) existingModes.add(m);
+                    });
+                    updateRemoteModeButtons(existingModes);
+                }, 400);
+            } catch (err) {
+                if (remoteSwitchStatus) {
+                    remoteSwitchStatus.className = 'text-[11px] text-rose-400 min-h-[16px]';
+                    remoteSwitchStatus.textContent = '通信エラーまたはアクセス権限エラーが発生しました。';
+                }
+            }
+        }
 
         function parseCSV(text) {
             if (!text || !text.trim()) return [];
@@ -664,6 +814,8 @@
 
             if (modes.has(currentSelected)) modeFilter.value = currentSelected;
             else modeFilter.value = 'ALL';
+
+            updateRemoteModeButtons(modes);
         }
 
         function updatePreviewTable() {
@@ -767,6 +919,7 @@
             
             initFormValues();
             initSectionsState();
+            initRemoteSwitchUI();
 
             setupButtonSelector('fontFamilyGroup', 'fontFamilySelect', false);
             setupButtonSelector('transitionGroup', 'cfg_transition', false);
