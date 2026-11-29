@@ -1,7 +1,10 @@
 <!DOCTYPE html>
-<html lang="ja">
+<html
+``` lang="ja">
 <head>
   <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>OBS 配信モード切り替えパネル</title>
   <style>
     :root {
       --bg: #0f172a;
@@ -147,36 +150,45 @@
   </div>
 
   <script>
-    function loadModes() {
+    // ★ここにGASのウェブアプリURL（/exec で終わるURL）を貼り付けてください
+    const GAS_URL = "https://script.google.com/macros/s/AKfycbzdaMfu4w0GvrnNBEDc-eDu05kExD_ZafMHtkvj92WleRoipmDVU832topbMKAl5ErVkQ/exec";
+
+    async function loadModes() {
       setControlsDisabled(true);
       setStatus('最新状態を取得中...');
-      google.script.run
-        .withSuccessHandler(data => {
-          render(data);
-          setControlsDisabled(false);
-          setStatus('');
-        })
-        .withFailureHandler(err => {
-          showError(err);
-          setControlsDisabled(false);
-        })
-        .getModePanelData();
+      try {
+        const res = await fetch(`${GAS_URL}?status=1&t=${Date.now()}`);
+        if (!res.ok) throw new Error(`HTTPエラー: ${res.status}`);
+        const data = await res.json();
+        render(data);
+        setStatus('');
+      } catch (err) {
+        showError(err);
+      } finally {
+        setControlsDisabled(false);
+      }
     }
 
-    function selectMode(modeName) {
+    async function selectMode(modeName) {
       setControlsDisabled(true);
       setStatus(`「${modeName}」に切り替え中...`);
-      google.script.run
-        .withSuccessHandler(data => {
-          render(data);
-          setControlsDisabled(false);
-          setStatus(data.message || `「${modeName}」に切り替えました`);
-        })
-        .withFailureHandler(err => {
-          showError(err);
-          setControlsDisabled(false);
-        })
-        .switchModeFromPanel(modeName);
+      try {
+        const url = `${GAS_URL}?mode=${encodeURIComponent(modeName)}&format=json&t=${Date.now()}`;
+        const res = await fetch(url);
+        if (!res.ok) throw new Error(`HTTPエラー: ${res.status}`);
+        const result = await res.json();
+        if (!result.ok) throw new Error(result.message || '切替に失敗しました');
+
+        // 切り替え後の最新状態を再取得
+        const statusRes = await fetch(`${GAS_URL}?status=1&t=${Date.now()}`);
+        const data = await statusRes.json();
+        render(data);
+        setStatus(result.message || `「${modeName}」に切り替えました`);
+      } catch (err) {
+        showError(err);
+      } finally {
+        setControlsDisabled(false);
+      }
     }
 
     function render(data) {
@@ -190,7 +202,6 @@
 
       data.modes.forEach(mode => {
         const isStop = mode.name === 'すべて停止';
-        // 「すべて停止」はチェックボックスがFALSEになる仕様のため、D3またはB3の値でもアクティブ判定する
         const isActive = mode.active || (isStop && (data.currentMode === 'すべて停止' || data.selectedDropdown === 'すべて停止'));
 
         const btn = document.createElement('button');
@@ -230,4 +241,4 @@
     loadModes();
   </script>
 </body>
-</html>
+</html> 
