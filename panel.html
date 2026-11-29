@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --border: #334155;
+      --text: #f8fafc;
+      --sub: #94a3b8;
+      --accent: #22c55e;
+      --danger: #ef4444;
+      --btn: #334155;
+      --btn-hover: #475569;
+    }
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      margin: 0;
+      padding: 14px;
+      display: flex;
+      justify-content: center;
+    }
+    .container {
+      width: 100%;
+      max-width: 460px;
+    }
+    .header {
+      background-color: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 16px;
+      margin-bottom: 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+    .header-info {
+      min-width: 0;
+    }
+    .header-label {
+      font-size: 11px;
+      color: var(--sub);
+      margin-bottom: 4px;
+    }
+    .current-mode {
+      font-size: 17px;
+      font-weight: 700;
+      color: var(--accent);
+      word-break: break-word;
+    }
+    .current-mode.stopped {
+      color: var(--danger);
+    }
+    .refresh-btn {
+      background: var(--btn);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 12px;
+      font-size: 12px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .refresh-btn:hover:not(:disabled) {
+      background: var(--btn-hover);
+    }
+    .mode-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .mode-btn {
+      width: 100%;
+      padding: 13px 14px;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text);
+      background-color: var(--btn);
+      border: 2px solid transparent;
+      border-radius: 10px;
+      cursor: pointer;
+      text-align: left;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      transition: background-color 0.15s ease, border-color 0.15s ease;
+    }
+    .mode-btn:hover:not(:disabled) {
+      background-color: var(--btn-hover);
+    }
+    .mode-btn.active {
+      background-color: rgba(34, 197, 94, 0.15);
+      border-color: var(--accent);
+      color: #4ade80;
+    }
+    .mode-btn.stop-btn.active {
+      background-color: rgba(239, 68, 68, 0.15);
+      border-color: var(--danger);
+      color: #f87171;
+    }
+    .mode-btn:disabled,
+    .refresh-btn:disabled {
+      opacity: 0.6;
+      cursor: wait;
+    }
+    .badge {
+      font-size: 11px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background-color: var(--accent);
+      color: #052e16;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+    .stop-btn .badge {
+      background-color: var(--danger);
+      color: #ffffff;
+    }
+    .status-msg {
+      text-align: center;
+      font-size: 12px;
+      color: var(--sub);
+      margin-top: 12px;
+      min-height: 18px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <div class="header-info">
+        <div class="header-label">現在の有効モード</div>
+        <div id="currentMode" class="current-mode">読み込み中...</div>
+      </div>
+      <button id="refreshBtn" class="refresh-btn" onclick="loadModes()">再読込</button>
+    </div>
+
+    <div id="modeList" class="mode-list"></div>
+    <div id="statusMsg" class="status-msg"></div>
+  </div>
+
+  <script>
+    function loadModes() {
+      setControlsDisabled(true);
+      setStatus('最新状態を取得中...');
+      google.script.run
+        .withSuccessHandler(data => {
+          render(data);
+          setControlsDisabled(false);
+          setStatus('');
+        })
+        .withFailureHandler(err => {
+          showError(err);
+          setControlsDisabled(false);
+        })
+        .getModePanelData();
+    }
+
+    function selectMode(modeName) {
+      setControlsDisabled(true);
+      setStatus(`「${modeName}」に切り替え中...`);
+      google.script.run
+        .withSuccessHandler(data => {
+          render(data);
+          setControlsDisabled(false);
+          setStatus(data.message || `「${modeName}」に切り替えました`);
+        })
+        .withFailureHandler(err => {
+          showError(err);
+          setControlsDisabled(false);
+        })
+        .switchModeFromPanel(modeName);
+    }
+
+    function render(data) {
+      const currentEl = document.getElementById('currentMode');
+      const currentText = data.currentMode || '未設定';
+      currentEl.textContent = currentText;
+      currentEl.className = 'current-mode' + (currentText === 'すべて停止' ? ' stopped' : '');
+
+      const listEl = document.getElementById('modeList');
+      listEl.innerHTML = '';
+
+      data.modes.forEach(mode => {
+        const isStop = mode.name === 'すべて停止';
+        // 「すべて停止」はチェックボックスがFALSEになる仕様のため、D3またはB3の値でもアクティブ判定する
+        const isActive = mode.active || (isStop && (data.currentMode === 'すべて停止' || data.selectedDropdown === 'すべて停止'));
+
+        const btn = document.createElement('button');
+        btn.className = 'mode-btn' + (isActive ? ' active' : '') + (isStop ? ' stop-btn' : '');
+        btn.onclick = () => selectMode(mode.name);
+
+        const label = document.createElement('span');
+        label.textContent = mode.name;
+        btn.appendChild(label);
+
+        if (isActive) {
+          const badge = document.createElement('span');
+          badge.className = 'badge';
+          badge.textContent = isStop ? '停止中' : 'ON';
+          btn.appendChild(badge);
+        }
+
+        listEl.appendChild(btn);
+      });
+    }
+
+    function setControlsDisabled(disabled) {
+      document.querySelectorAll('.mode-btn, #refreshBtn').forEach(el => {
+        el.disabled = disabled;
+      });
+    }
+
+    function setStatus(msg) {
+      document.getElementById('statusMsg').textContent = msg;
+    }
+
+    function showError(err) {
+      setStatus('エラー: ' + (err && err.message ? err.message : err));
+    }
+
+    // 初回読み込み
+    loadModes();
+  </script>
+</body>
+</html>
