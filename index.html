@@ -200,12 +200,7 @@
                             
                             <!-- 枠エッジ（デザイン）スタイル選択 -->
                             <div class="sm:col-span-2">
-                                <div class="flex items-center justify-between gap-2 mb-1.5 flex-wrap">
-                                    <label class="block text-slate-400 font-bold text-amber-300">ティッカー枠のエッジ デザイン</label>
-                                    <button type="button" id="applyNewyearPresetBtn" class="px-2.5 py-1 bg-rose-900/70 hover:bg-rose-800 border border-amber-400/60 rounded-lg text-[11px] font-bold text-amber-200 transition flex items-center gap-1">
-                                        🎍 お正月カラー＆和風セットを適用
-                                    </button>
-                                </div>
+                                <label class="block text-slate-400 mb-1.5 font-bold text-amber-300">ティッカー枠のエッジ デザイン</label>
                                 <input type="hidden" id="cfg_edgeStyle" value="default">
                                 <div id="edgeStyleGroup" class="grid grid-cols-2 sm:grid-cols-3 gap-2">
                                     <button type="button" data-value="default" class="px-3 py-2 bg-slate-900 border border-slate-700 rounded-lg text-xs text-slate-300 transition">シンプル標準</button>
@@ -454,26 +449,6 @@
                     saveConfig();
                 });
             });
-        }
-
-        function applyNewyearPreset() {
-            document.getElementById('cfg_edgeStyle').value = 'newyear';
-            document.getElementById('cfg_bgColor').value = '#7f1d1d';
-            document.getElementById('cfg_iconBgColor').value = '#7f1d1d';
-            document.getElementById('cfg_headerTextColor').value = '#fde047';
-            document.getElementById('cfg_mainTextColor').value = '#ffffff';
-            document.getElementById('fontFamilySelect').value = "'Kaisei Decol', serif";
-            document.getElementById('cfg_bgOpacity').value = 95;
-            document.getElementById('cfg_bgOpacityVal').textContent = '95%';
-
-            syncButtonActiveState('edgeStyleGroup', 'newyear', false);
-            syncButtonActiveState('bgColorGroup', '#7f1d1d', true);
-            syncButtonActiveState('iconBgColorGroup', '#7f1d1d', true);
-            syncButtonActiveState('headerTextColorGroup', '#fde047', true);
-            syncButtonActiveState('mainTextColorGroup', '#ffffff', true);
-            syncButtonActiveState('fontFamilyGroup', "'Kaisei Decol', serif", false);
-
-            saveConfig();
         }
 
         function initFormValues() {
@@ -1019,11 +994,6 @@
             setupButtonSelector('headerTextColorGroup', 'cfg_headerTextColor', true);
             setupButtonSelector('mainTextColorGroup', 'cfg_mainTextColor', true);
             setupButtonSelector('bgColorGroup', 'cfg_bgColor', true);
-
-            const newyearPresetBtn = document.getElementById('applyNewyearPresetBtn');
-            if (newyearPresetBtn) {
-                newyearPresetBtn.addEventListener('click', applyNewyearPreset);
-            }
 
             fetchFromGAS();
 
