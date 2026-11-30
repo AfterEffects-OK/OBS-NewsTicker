@@ -95,6 +95,28 @@
             box-shadow: 0 0 15px rgba(239, 68, 68, 0.8), 0 0 35px rgba(245, 158, 11, 0.6), 0 0 60px rgba(34, 197, 94, 0.4), inset 0 0 15px rgba(21, 128, 61, 0.9) !important;
         }
 
+        /* 🎍 お正月（紅白・金縁・和風金箔＆市松アクセント背景） */
+        .edge-newyear {
+            border: 3px solid transparent !important;
+            background-image:
+                radial-gradient(circle at 14% 28%, rgba(254, 240, 138, 0.34) 0%, transparent 14%),
+                radial-gradient(circle at 86% 72%, rgba(251, 191, 36, 0.30) 0%, transparent 18%),
+                repeating-linear-gradient(45deg, rgba(220, 38, 38, 0.08), rgba(220, 38, 38, 0.08) 12px, rgba(255, 255, 255, 0.03) 12px, rgba(255, 255, 255, 0.03) 24px),
+                linear-gradient(var(--bg-color, #7f1d1d), var(--bg-color, #7f1d1d)),
+                linear-gradient(135deg, #dc2626, #fef08a, #ffffff, #f59e0b, #b91c1c);
+            background-repeat: no-repeat, no-repeat, repeat, no-repeat, no-repeat;
+            background-position: 0 0, 0 0, 0 0, 0 0, 0 0;
+            background-size: auto, auto, auto, auto, auto;
+            background-origin: padding-box, padding-box, padding-box, border-box, border-box;
+            background-clip: padding-box, padding-box, padding-box, padding-box, border-box;
+            box-shadow: 0 0 14px rgba(251, 191, 36, 0.55), inset 0 0 0 2px rgba(255, 255, 255, 0.25) !important;
+        }
+
+        .edge-newyear .ticker-badge {
+            border-right: 2px solid rgba(251, 191, 36, 0.85);
+            background: linear-gradient(180deg, #b91c1c 0%, #7f1d1d 100%) !important;
+        }
+
         .edge-double {
             border: 4px double rgba(255, 255, 255, 0.8);
         }
@@ -272,7 +294,9 @@
             main.style.fontWeight = currentConfig.mainFontWeight;
             main.style.color = currentConfig.mainTextColor;
             
-            const bgColorHex = currentConfig.bgColor || '#0f172a';
+            const edge = currentConfig.edgeStyle || 'default';
+            const fallbackBg = edge === 'newyear' ? '#7f1d1d' : '#0f172a';
+            const bgColorHex = currentConfig.bgColor || fallbackBg;
             container.style.setProperty('--bg-color', bgColorHex);
             container.style.backgroundColor = hexToRgba(bgColorHex, currentConfig.bgOpacity);
 
@@ -283,7 +307,6 @@
             container.style.width = `${currentConfig.width}px`;
             container.style.height = `${currentConfig.height}px`;
 
-            const edge = currentConfig.edgeStyle || 'default';
             container.className = `ticker-box rounded-xl edge-${edge}`;
 
             const shadowVal = currentConfig.shadow || 'none';
@@ -326,7 +349,7 @@
                 const img = document.createElement('img');
                 img.src = iconValue;
                 img.alt = 'Icon';
-                img.onerror = () => { targetEl.textContent = '🌠'; };
+                img.onerror = () => { targetEl.textContent = currentConfig.edgeStyle === 'newyear' ? '🎍' : '🌠'; };
                 targetEl.appendChild(img);
             } else {
                 targetEl.textContent = iconValue;
@@ -386,7 +409,7 @@
             if (!record) {
                 tickerHeader.style.display = 'none';
                 tickerMain.textContent = '表示可能なニュース項目がありません';
-                renderIconElement(tickerIcon, '🌠');
+                renderIconElement(tickerIcon, currentConfig.edgeStyle === 'newyear' ? '🎍' : '🌠');
                 if (onComplete) onComplete(10);
                 return;
             }
