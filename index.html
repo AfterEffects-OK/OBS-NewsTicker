@@ -200,7 +200,12 @@
                             
                             <!-- 枠エッジ（デザイン）スタイル選択 -->
                             <div class="sm:col-span-2">
-                                <label class="block text-slate-400 mb-1.5 font-bold text-amber-300">ティッカー枠のエッジ デザイン</label>
+                                <div class="flex items-center justify-between gap-2 mb-1.5 flex-wrap">
+                                    <label class="block text-slate-400 font-bold text-amber-300">ティッカー枠のエッジ デザイン</label>
+                                    <button type="button" id="applyNewyearPresetBtn" class="px-2.5 py-1 bg-rose-900/70 hover:bg-rose-800 border border-amber-400/60 rounded-lg text-[11px] font-bold text-amber-200 transition flex items-center gap-1">
+                                        🎍 お正月カラー＆和風セットを適用
+                                    </button>
+                                </div>
                                 <input type="hidden" id="cfg_edgeStyle" value="default">
                                 <div id="edgeStyleGroup" class="grid grid-cols-2 sm:grid-cols-3 gap-2">
                                     <button type="button" data-value="default" class="px-3 py-2 bg-slate-900 border border-slate-700 rounded-lg text-xs text-slate-300 transition">シンプル標準</button>
@@ -209,6 +214,7 @@
                                     <button type="button" data-value="stripe" class="px-3 py-2 bg-slate-900 border border-slate-700 rounded-lg text-xs text-slate-300 transition">斜めストライプ</button>
                                     <button type="button" data-value="stripe-noframe" class="px-3 py-2 bg-slate-900 border border-slate-700 rounded-lg text-xs text-slate-300 transition">斜めストライプ（枠なし）</button>
                                     <button type="button" data-value="neon" class="px-3 py-2 bg-slate-900 border border-slate-700 rounded-lg text-xs text-slate-300 transition">クリスマス</button>
+                                    <button type="button" data-value="newyear" class="px-3 py-2 bg-slate-900 border border-slate-700 rounded-lg text-xs text-slate-300 transition">お正月(紅白・金)</button>
                                     <button type="button" data-value="double" class="px-3 py-2 bg-slate-900 border border-slate-700 rounded-lg text-xs text-slate-300 transition">ダブルライン枠</button>
                                 </div>
                             </div>
@@ -274,6 +280,7 @@
                                 <input type="hidden" id="cfg_iconBgColor" value="#0f172a">
                                 <div id="iconBgColorGroup" class="flex items-center gap-2 flex-wrap pt-1">
                                     <button type="button" data-color="#0f172a" style="background-color: #0f172a;" class="w-7 h-7 rounded-full border-2 border-slate-700 hover:scale-110 transition shadow" title="ダーク"></button>
+                                    <button type="button" data-color="#7f1d1d" style="background-color: #7f1d1d;" class="w-7 h-7 rounded-full border-2 border-slate-700 hover:scale-110 transition shadow" title="お正月レッド（深紅）"></button>
                                     <button type="button" data-color="#3b82f6" style="background-color: #3b82f6;" class="w-7 h-7 rounded-full border-2 border-slate-700 hover:scale-110 transition shadow" title="ブルー"></button>
                                     <button type="button" data-color="#ef4444" style="background-color: #ef4444;" class="w-7 h-7 rounded-full border-2 border-slate-700 hover:scale-110 transition shadow" title="レッド"></button>
                                     <button type="button" data-color="#10b981" style="background-color: #10b981;" class="w-7 h-7 rounded-full border-2 border-slate-700 hover:scale-110 transition shadow" title="グリーン"></button>
@@ -299,8 +306,8 @@
                                 <input type="hidden" id="cfg_mainTextColor" value="#ffffff">
                                 <div id="mainTextColorGroup" class="flex items-center gap-2 flex-wrap pt-1">
                                     <button type="button" data-color="#ffffff" style="background-color: #ffffff;" class="w-7 h-7 rounded-full border-2 border-slate-700 hover:scale-110 transition shadow" title="ホワイト"></button>
-                                    <button type="button" data-color="#93c5fd" style="background-color: #93c5fd;" class="w-7 h-7 rounded-full border-2 border-slate-700 hover:scale-110 transition shadow" title="ライトブルー"></button>
                                     <button type="button" data-color="#fde047" style="background-color: #fde047;" class="w-7 h-7 rounded-full border-2 border-slate-700 hover:scale-110 transition shadow" title="イエロー"></button>
+                                    <button type="button" data-color="#93c5fd" style="background-color: #93c5fd;" class="w-7 h-7 rounded-full border-2 border-slate-700 hover:scale-110 transition shadow" title="ライトブルー"></button>
                                     <button type="button" data-color="#fca5a5" style="background-color: #fca5a5;" class="w-7 h-7 rounded-full border-2 border-slate-700 hover:scale-110 transition shadow" title="ライトレッド"></button>
                                     <button type="button" data-color="#cbd5e1" style="background-color: #cbd5e1;" class="w-7 h-7 rounded-full border-2 border-slate-700 hover:scale-110 transition shadow" title="グレー"></button>
                                 </div>
@@ -311,6 +318,9 @@
                                 <input type="hidden" id="cfg_bgColor" value="#0f172a">
                                 <div id="bgColorGroup" class="flex items-center gap-2 flex-wrap pt-1">
                                     <button type="button" data-color="#0f172a" style="background-color: #0f172a;" class="w-7 h-7 rounded-full border-2 border-slate-700 hover:scale-110 transition shadow" title="黒に近いダーク"></button>
+                                    <button type="button" data-color="#7f1d1d" style="background-color: #7f1d1d;" class="w-7 h-7 rounded-full border-2 border-slate-700 hover:scale-110 transition shadow" title="お正月レッド（深紅）"></button>
+                                    <button type="button" data-color="#450a0a" style="background-color: #450a0a;" class="w-7 h-7 rounded-full border-2 border-slate-700 hover:scale-110 transition shadow" title="漆レッド（えんじ）"></button>
+                                    <button type="button" data-color="#92400e" style="background-color: #92400e;" class="w-7 h-7 rounded-full border-2 border-slate-700 hover:scale-110 transition shadow" title="お正月金茶"></button>
                                     <button type="button" data-color="#1e293b" style="background-color: #1e293b;" class="w-7 h-7 rounded-full border-2 border-slate-700 hover:scale-110 transition shadow" title="スレート"></button>
                                     <button type="button" data-color="#1e3a8a" style="background-color: #1e3a8a;" class="w-7 h-7 rounded-full border-2 border-slate-700 hover:scale-110 transition shadow" title="ネイビー"></button>
                                     <button type="button" data-color="#701a75" style="background-color: #701a75;" class="w-7 h-7 rounded-full border-2 border-slate-700 hover:scale-110 transition shadow" title="ディープパープル"></button>
@@ -444,6 +454,26 @@
                     saveConfig();
                 });
             });
+        }
+
+        function applyNewyearPreset() {
+            document.getElementById('cfg_edgeStyle').value = 'newyear';
+            document.getElementById('cfg_bgColor').value = '#7f1d1d';
+            document.getElementById('cfg_iconBgColor').value = '#7f1d1d';
+            document.getElementById('cfg_headerTextColor').value = '#fde047';
+            document.getElementById('cfg_mainTextColor').value = '#ffffff';
+            document.getElementById('fontFamilySelect').value = "'Kaisei Decol', serif";
+            document.getElementById('cfg_bgOpacity').value = 95;
+            document.getElementById('cfg_bgOpacityVal').textContent = '95%';
+
+            syncButtonActiveState('edgeStyleGroup', 'newyear', false);
+            syncButtonActiveState('bgColorGroup', '#7f1d1d', true);
+            syncButtonActiveState('iconBgColorGroup', '#7f1d1d', true);
+            syncButtonActiveState('headerTextColorGroup', '#fde047', true);
+            syncButtonActiveState('mainTextColorGroup', '#ffffff', true);
+            syncButtonActiveState('fontFamilyGroup', "'Kaisei Decol', serif", false);
+
+            saveConfig();
         }
 
         function initFormValues() {
@@ -989,6 +1019,11 @@
             setupButtonSelector('headerTextColorGroup', 'cfg_headerTextColor', true);
             setupButtonSelector('mainTextColorGroup', 'cfg_mainTextColor', true);
             setupButtonSelector('bgColorGroup', 'cfg_bgColor', true);
+
+            const newyearPresetBtn = document.getElementById('applyNewyearPresetBtn');
+            if (newyearPresetBtn) {
+                newyearPresetBtn.addEventListener('click', applyNewyearPreset);
+            }
 
             fetchFromGAS();
 
